@@ -223,7 +223,7 @@ return `<div class=md><div><h2 style="margin-top:0">${r.id?'প্যাক স�
 <label>নাম্বার</label><input id=f_num inputmode=numeric maxlength=11 value="${e(r.num)}"><div class=bad id=nb></div><label>প্যাক নেওয়ার তারিখ</label>${dsel(r.date)}<label>মেয়াদ (দিন)</label><input id=f_days type=number inputmode=numeric min=1 max=3650 placeholder="যত দিন খুশি লিখুন" value="${r.days||30}"><div class=chips style="margin:-4px 0 8px">${DU.map(x=>`<button class=s type=button data-a=dpre data-v=${x}>${x}</button>`).join('')}</div>
 <label>রিনিউয়াল সিদ্ধান্ত</label><select id=f_dec><option value="">—</option>${o(DC,r.dec)}</select><label>প্যাকের নাম/বিবরণ ও মন্তব্য</label><input id=f_note value="${e(r.note)}"><label><input type=checkbox id=f_cx style="width:auto" ${r.cancel?'checked':''}> বাতিল/ফেরত</label>
 <div class=row><button class="s d" data-a=cl>বন্ধ করুন</button><button data-a=sv data-id="${r.id||''}">সংরক্ষণ</button></div></div></div>`}
-function draw(){C=calc();const V={dash,trk,urg,srch,more,rcp,cpr};$('v').innerHTML=`<div class="top np"><div><h1>মোবাইল প্যাক ম্যানেজার</h1><span class=mu>রবি • সার্কেল • গ্রামীণফোন • বাংলালিংক — ${fd(C.t)}</span></div><span class=p data-a=ret style="--c:${CSC}">${CS}</span><button class=s data-a=thm style="padding:5px 11px;font-size:16px">${THI[eff()]}</button></div>`+V[tab]();
+function draw(){C=calc();const V={dash,trk,urg,srch,more,rcp,cpr};$('v').innerHTML=`<div class="top np"><div><h1>মোবাইল প্যাক ম্যানেজার</h1><span class=mu>রবি • সার্কেল • গ্রামীণফোন • বাংলালিংক — ${fd(C.t)}</span></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><button class=s onclick="openN()">🔔 নোটিফিকেশন ${window.nc?nc():''}</button><span class=p data-a=ret style="--c:${CSC}">${CS}</span></div><button class=s data-a=thm style="padding:5px 11px;font-size:16px">${THI[eff()]}</button></div>`+V[tab]();
 $('n').innerHTML=[['dash','ড্যাশবোর্ড','◧'],['trk','ট্র্যাকার','☰'],['urg','জরুরি','✆'],['srch','সার্চ','⌕'],['more','আরও','⋯']].map(t=>`<button class="${tab==t[0]?'on':''}" data-a=tab data-v=${t[0]}><div style="font-size:18px">${t[2]}</div>${t[1]}</button>`).join('')}
 const $=s=>document.querySelector(/^[vnm]$/.test(s)?'#'+s:s),find=id=>S.rows.find(r=>r.id==id);
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.tagName=='SELECT'||b.tagName=='INPUT'||b.tagName=='TEXTAREA')return;const a=b.dataset.a,id=b.dataset.id,v=b.dataset.v;
@@ -254,24 +254,23 @@ document.addEventListener('click',ev=>{const t=ev.target;0});
 ap();$('v').textContent='লোড হচ্ছে…';auth.onAuthStateChanged(u=>{if(!u){UID='';loginView();return}UID=u.uid;EM=u.email||'';$('n').style.display='';load();draw();initCloud()});
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script>
-(()=>{const bell=document.createElement('button'),box=document.createElement('div');
-bell.style.cssText='position:fixed;right:14px;bottom:90px;z-index:50;display:none';
+(()=>{const box=document.createElement('div');
 box.style.cssText='position:fixed;inset:0;z-index:60;overflow:auto;padding:16px;display:none;background:#f8f1e4;color:#222';
-document.body.append(bell,box);
+document.body.append(box);window.openN=open_;window.nc=()=>list().length.toLocaleString('bn-BD');
 const get=k=>{try{return JSON.parse(localStorage.getItem(k+UID))||[]}catch(x){return[]}},put=(k,v)=>{try{localStorage.setItem(k+UID,JSON.stringify(v.slice(-1000)))}catch(x){}};
 const list=()=>calc().R.filter(r=>r.st==='শীঘ্রই শেষ হবে'||(r.st==='মেয়াদ উত্তীর্ণ'&&r.left>=-7)).map(r=>({k:r.id+'|'+r.exp+'|'+r.st,title:(r.buyer||'নাম নেই')+' • '+(r.num||''),body:r.st+(r.left>0?' ('+r.left.toLocaleString('bn-BD')+' দিন বাকি)':r.left===0?' (আজ শেষ দিন)':'')})).filter(x=>!get('nx-').includes(x.k));
 const btn=(txt,fn)=>{const b=document.createElement('button');b.textContent=txt;b.onclick=fn;b.style.margin='4px 6px 4px 0';return b};
-const drop=keys=>{put('nx-',get('nx-').concat(keys));tick();open_()};
+const drop=keys=>{put('nx-',get('nx-').concat(keys));draw();open_()};
 function open_(){const L=list();box.style.display='block';box.textContent='';
 box.append(btn('← বন্ধ',()=>box.style.display='none'));
 if('Notification' in window&&Notification.permission!=='granted')box.append(btn('ফোনে নোটিফিকেশন চালু করুন',async()=>{const p=await Notification.requestPermission();if(p!=='granted')alert('ফোনের সেটিংস থেকে নোটিফিকেশন অনুমতি দিন');tick();open_()}));
 if(L.length)box.append(btn('সব ডিলিট',()=>drop(L.map(x=>x.k))));else box.append(Object.assign(document.createElement('p'),{textContent:'কোনো নোটিফিকেশন নেই'}));
 L.forEach(x=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('div');d.style.cssText='background:#fff;border-radius:12px;padding:12px;margin:8px 0';b.textContent=x.title;s.textContent=x.body;d.append(b,s,btn('দেখেছি, ডিলিট',()=>drop([x.k])));box.append(d)})}
-async function tick(){if(!UID||!S){bell.style.display=box.style.display='none';return}const L=list();bell.style.display='';bell.textContent='🔔 '+L.length.toLocaleString('bn-BD');
+async function tick(){if(!UID||!S){box.style.display='none';return}const L=list();
 if(!('Notification' in window)||Notification.permission!=='granted'||!navigator.serviceWorker)return;
 const sent=get('ns-'),neu=L.filter(x=>!sent.includes(x.k));if(!neu.length)return;put('ns-',sent.concat(neu.map(x=>x.k)));
 const g=await navigator.serviceWorker.ready;
 g.showNotification(neu.length===1?neu[0].title:neu.length.toLocaleString('bn-BD')+'টি প্যাকের খবর',{body:neu.slice(0,5).map(x=>neu.length===1?x.body:x.title+' — '+x.body).join('\n'),icon:'icon-192.png',tag:'mpm'})}
-bell.onclick=open_;setInterval(tick,30000);setTimeout(tick,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})})();
+setInterval(tick,30000);setTimeout(tick,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})})();
 </script>
 </body></html>
