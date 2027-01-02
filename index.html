@@ -252,7 +252,10 @@ document.addEventListener('input',ev=>{const t=ev.target;if(t.id=='q'||t.id=='tq
 else if(t.id=='f_dt'){const x=nd(t.value).replace(/\D/g,'').slice(0,8);t.value=bn(x.length>4?x.slice(0,2)+'/'+x.slice(2,4)+'/'+x.slice(4):x.length>2?x.slice(0,2)+'/'+x.slice(2):x);const cl=$('#cal');if(cl&&cl.innerHTML){const s=gdt();if(s&&s!='invalid'){const d=new Date(ms(s));CY=d.getUTCFullYear();CM=d.getUTCMonth()}calR()}}
 else if(t.id=='f_num'){t.value=t.value.replace(/\D/g,'');$('#nb').textContent=t.value&&!/^01\d{9}$/.test(t.value)?'⚠ নাম্বার 11 অঙ্কের ও 01 দিয়ে শুরু হতে হবে':''}});
 document.addEventListener('click',ev=>{const t=ev.target;0});
-ap();$('v').textContent='লোড হচ্ছে…';auth.onAuthStateChanged(u=>{if(!u){UID='';loginView();return}UID=u.uid;EM=u.email||'';$('n').style.display='';load();draw();initCloud()});
+ap();$('v').textContent='লোড হচ্ছে…';auth.onAuthStateChanged(async u=>{if(!u){UID='';loginView();return}
+let ok=true;try{ok=(await fdb.collection('allowed').doc(u.email.toLowerCase()).get()).exists}catch(x){ok=x.code!=='permission-denied'}
+if(!ok){UID='';$('n').style.display='none';$('v').innerHTML=`<div class=hero style="margin-top:40px;text-align:center"><b style="font-size:22px">অনুমতি নেই</b><p>${e(u.email)}<br>অ্যাপ ব্যবহার করতে মালিকের কাছে অনুমতি নিন।</p><button id=out>অন্য Gmail দিয়ে ঢুকুন</button></div>`;$('#out').onclick=()=>auth.signOut();return}
+UID=u.uid;EM=u.email||'';$('n').style.display='';load();draw();initCloud()});
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script>
 (()=>{const box=document.createElement('div');
