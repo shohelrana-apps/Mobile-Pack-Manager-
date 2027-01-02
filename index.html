@@ -252,13 +252,7 @@ document.addEventListener('input',ev=>{const t=ev.target;if(t.id=='q'||t.id=='tq
 else if(t.id=='f_dt'){const x=nd(t.value).replace(/\D/g,'').slice(0,8);t.value=bn(x.length>4?x.slice(0,2)+'/'+x.slice(2,4)+'/'+x.slice(4):x.length>2?x.slice(0,2)+'/'+x.slice(2):x);const cl=$('#cal');if(cl&&cl.innerHTML){const s=gdt();if(s&&s!='invalid'){const d=new Date(ms(s));CY=d.getUTCFullYear();CM=d.getUTCMonth()}calR()}}
 else if(t.id=='f_num'){t.value=t.value.replace(/\D/g,'');$('#nb').textContent=t.value&&!/^01\d{9}$/.test(t.value)?'⚠ নাম্বার 11 অঙ্কের ও 01 দিয়ে শুরু হতে হবে':''}});
 document.addEventListener('click',ev=>{const t=ev.target;0});
-ap();$('v').textContent='লোড হচ্ছে…';auth.onAuthStateChanged(async u=>{if(!u){UID='';loginView();return}
-let ok=true;try{ok=(await fdb.collection('allowed').doc(u.email.toLowerCase()).get()).exists}catch(x){ok=x.code!=='permission-denied'}
-if(!ok){UID='';$('n').style.display='none';
-const msg='আমি মোবাইল প্যাক ম্যানেজার অ্যাপ ব্যবহারের অনুমতি চাই। আমার Gmail: '+u.email,q=encodeURIComponent(msg),st='display:block;width:100%;box-sizing:border-box;padding:16px;margin:12px 0;border:0;border-radius:16px;font:700 17px inherit;font-family:inherit;text-decoration:none;';
-$('#v').innerHTML=`<div style="position:fixed;inset:0;z-index:70;overflow:auto;background:#07663d;color:#fff;text-align:center;display:flex"><div style="margin:auto;width:100%;max-width:420px;padding:24px;box-sizing:border-box"><h2 style="color:#fff">🔒 মোবাইল প্যাক ম্যানেজার</h2><p>শুধু অনুমোদিত ব্যবহারকারীদের জন্য</p><p style="overflow-wrap:anywhere">${e(u.email)} অনুমোদিত নয়</p><button id=out style="${st}background:#1a56db;color:#fff">Google দিয়ে সাইন-ইন করুন</button><a style="${st}background:#25d366;color:#fff" target=_blank rel=noopener href="https://wa.me/8801861106155?text=${q}">💬 WhatsApp-এ অনুমতি চান</a><p>01861106155</p><a style="${st}background:#f6b93b;color:#222" href="mailto:contact.shohelrana@gmail.com?subject=${encodeURIComponent('অ্যাপের অনুমতি')}&body=${q}">✉️ অনুমতি চান</a><p style="overflow-wrap:anywhere">contact.shohelrana@gmail.com</p></div></div>`;
-$('#out').onclick=()=>{const g=new firebase.auth.GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(g).catch(()=>{})};return}
-UID=u.uid;EM=u.email||'';$('n').style.display='';load();draw();initCloud()});
+ap();$('v').textContent='লোড হচ্ছে…';auth.onAuthStateChanged(u=>{if(!u){UID='';loginView();return}UID=u.uid;EM=u.email||'';$('n').style.display='';load();draw();initCloud()});
 </script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 <script>
 (()=>{const box=document.createElement('div');
